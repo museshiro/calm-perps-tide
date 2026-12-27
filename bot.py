@@ -51,6 +51,10 @@ STOP_LOSS = 0.004           # -0.4% price move against us
 DAILY_LOSS_BRAKE = -150.0   # USD realised+unrealised for the UTC day
 DAILY_PROFIT_LOCK = 250.0   # USD; flatten and sit out the rest of the day
 COOLDOWN_S = 20 * 60        # per-symbol pause after any exit
+# Venue qty steps (verified live 27 Dec 2026: entries refused qty_increment).
+QTY_INCREMENT = {"BTC-PERP.HYPERLIQUID": 0.00001,
+                 "ETH-PERP.HYPERLIQUID": 0.0001,
+                 "SOL-PERP.HYPERLIQUID": 0.01}
 
 
 def log(msg):
@@ -157,6 +161,9 @@ class Bot:
         os.replace(tmp, STATE_FILE)
 
     def place(self, symbol, side, qty):
+        inc = QTY_INCREMENT.get(symbol)
+        if inc:
+            qty = int(qty / inc) * inc
         self.state["counter"] += 1
         tag = f"mf1.{COMMIT8}.{self.state['counter']}"
         order = {
